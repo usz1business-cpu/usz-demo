@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USZ — Interactive Product & Commerce Prototype</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ink: '#18181B',
+            slateMuted: '#71717A',
+            paper: '#FAFAFA',
+            alabaster: '#F4F4F5',
+            hairline: '#E4E4E7',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Hide scrollbars while preserving clean mobile scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle pulse for voice wave indicator */
+    @keyframes voicePulse {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.2); }
+    }
+    .wave-bar {
+      animation: voicePulse 1s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    /* Smooth fade-in for inline threads & transitions */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* USZ signature subtle gradient */
+    .usz-gradient {
+      background: #18181B;
+    }
+
+    /* Sculptural mid-circle oval / squircle cover frame for Moments */
+    .moment-oval-frame {
+      border-radius: 44px;
+    }
+  </style>
+</head>
+<body class="bg-stone-200/70 text-ink font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex items-center justify-center p-2 sm:p-5">
+
+  <!-- PURE MOBILE-ONLY PROTOTYPE CONTAINER -->
+  <div class="w-full max-w-[430px] h-[860px] max-h-[94vh] bg-[#F7F6F3] rounded-[44px] border-[7px] border-zinc-900 shadow-2xl overflow-hidden flex flex-col relative">
+
+    <!-- Status Bar + Minimal Top Header -->
+    <div class="bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-5 pt-3.5 pb-2.5 shrink-0 z-20">
+      <div class="flex items-center justify-between text-[11px] font-medium text-slateMuted mb-2">
+        <span>9:41</span>
+        <span class="font-bold tracking-wider text-ink">USZ</span>
+        <div class="flex items-center gap-2">
+          <button onclick="resetPrototype()" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 hover:bg-stone-200 text-slateMuted transition" title="Reset prototype">
+            Reset
+          </button>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+            <span>Live</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Surface Identity Subtitle + Quick Speak Trigger -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 id="surfaceHeaderTitle" class="text-sm font-bold tracking-tight text-ink">Street • Discovery</h1>
+          <p id="surfaceHeaderSub" class="text-[11px] text-slateMuted">Fleeting identity • Voice-led Small Talks</p>
+        </div>
+        <button id="topSpeakTrigger" onclick="toggleInlineCapture()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-medium shadow-xs hover:bg-zinc-800 transition">
+          <svg class="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Speak</span>
+        </button>
+      </div>
+
+      <!-- INLINE SPEECH-TO-TEXT CAPTURE DRAWER (NO MODAL OVERLAY) -->
+      <div id="inlineCaptureDrawer" class="hidden mt-3 pt-3 border-t border-hairline space-y-2.5 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-0.5 h-3">
+              <span class="wave-bar w-0.5 h-2.5 bg-indigo-600 rounded-full"></span>
+              <span class="wave-bar w-0.5 h-3 bg-indigo-600 rounded-full"></span>
+              <span class="wave-bar w-0.5 h-2 bg-indigo-600 rounded-full"></span>
+              <span class="wave-bar w-0.5 h-2.5 bg-indigo-600 rounded-full"></span>
+            </div>
+            <span class="text-[11px] font-medium text-indigo-700">Voice transcribed • AI-refined</span>
+          </div>
+          <button onclick="toggleInlineCapture(false)" class="text-xs text-slateMuted hover:text-ink">✕</button>
+        </div>
+
+        <div class="flex gap-2.5 items-start">
+          <!-- Left Visual Context Thumbnail -->
+          <div id="captureThumbPreview" class="w-16 h-16 rounded-2xl overflow-hidden border border-hairline shrink-0 bg-stone-100"></div>
+          <!-- Right Spoken Text Input -->
+          <textarea id="captureTextArea" rows="2" class="w-full rounded-xl bg-alabaster border border-hairline px-2.5 py-1.5 text-xs text-ink leading-relaxed focus:outline-none focus:border-indigo-500 resize-none">Found my dad's old Ilaiyaraaja cassette while cleaning out a box today—completely forgot how good the basslines on this were.</textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="flex gap-1.5 flex-wrap">
+            <button onclick="applyCapturePreset('cassette')" class="px-2.5 py-1 rounded-full bg-alabaster border border-hairline text-[10px] font-medium text-ink hover:bg-stone-100">
+              📼 Cassette
+            </button>
+            <button onclick="applyCapturePreset('rain')" class="px-2.5 py-1 rounded-full bg-alabaster border border-hairline text-[10px] font-medium text-ink hover:bg-stone-100">
+              🌧️ Rainy Walk
+            </button>
+            <button onclick="applyCapturePreset('kannada')" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100">
+              🎙️ ಕನ್ನಡ Speech
+            </button>
+          </div>
+          <button onclick="publishInlineSmallTalk()" class="px-4 py-1.5 rounded-full usz-gradient text-white text-xs font-semibold shadow-xs hover:opacity-95 transition shrink-0">
+            Post Small Talk
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MAIN CONTINUOUS SCROLL VIEWPORT (NO SUB-TABS OR MODALS)   -->
+    <!-- ========================================================= -->
+    <div id="mainScrollViewport" class="flex-1 overflow-y-auto no-scrollbar pb-28">
+
+      <!-- SURFACE 1: STREET (DISCOVERY FEED + STACKED THREADS) -->
+      <div id="surfaceDiscovery" class="px-3.5 pt-3.5 space-y-5">
+        <div id="discoveryFeedContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- SURFACE 2: 1-ON-1 THREADS (CONTINUOUS MESSAGING FLOW) -->
+      <div id="surfaceThreads" class="hidden px-3.5 pt-3.5 space-y-3.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-medium text-slateMuted">Simultaneous 1-on-1 threads • Zero public pile-up</span>
+          <span id="threadActiveBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">6 Active</span>
+        </div>
+        <div id="threadsStreamContainer" class="space-y-3.5"></div>
+      </div>
+
+      <!-- SURFACE 3: CONNECTED STATE (PROFILE + VERTICAL OVAL MOMENTS + OPEN STREAM) -->
+      <div id="surfaceConnected" class="hidden px-3.5 pt-3.5 space-y-4">
+
+        <!-- 1. Persistent Profile Stats Header -->
+        <div class="bg-white rounded-3xl p-4 border border-hairline shadow-2xs">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-zinc-900 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+                SM
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-ink">Sathwik M.</h2>
+                <p class="text-[11px] text-slateMuted">Mysuru &amp; Bengaluru • Persistent Profile</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+              Connected State
+            </span>
+          </div>
+
+          <!-- Required Profile Metrics: Small Talks, Total Connections, Total Social Circles -->
+          <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-hairline text-center">
+            <div class="rounded-2xl bg-alabaster/80 py-2 px-1">
+              <div id="statSmallTalks" class="text-sm font-bold text-ink">24</div>
+              <div class="text-[10px] text-slateMuted font-medium">Small Talks</div>
+            </div>
+            <div class="rounded-2xl bg-alabaster/80 py-2 px-1">
+              <div id="statConnections" class="text-sm font-bold text-ink">48</div>
+              <div class="text-[10px] text-slateMuted font-medium">Connections</div>
+            </div>
+            <div class="rounded-2xl bg-alabaster/80 py-2 px-1">
+              <div id="statCircles" class="text-sm font-bold text-ink">4</div>
+              <div class="text-[10px] text-slateMuted font-medium">Social Circles</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Moments Section with Personal / Business Tabs + Vertical Oval Cover Scroll -->
+        <div class="bg-white rounded-3xl p-3.5 border border-hairline shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <div>
+              <h3 class="text-xs font-bold text-ink">Ambient Moments</h3>
+              <p class="text-[10px] text-slateMuted">Swipe vertically through oval cover stories</p>
+            </div>
+            <!-- Personal vs Business Tab Switcher -->
+            <div class="inline-flex p-0.5 rounded-full bg-alabaster border border-hairline">
+              <button id="tabMomentsPersonal" onclick="switchMomentsTab('personal')" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-ink shadow-2xs transition">
+                Personal
+              </button>
+              <button id="tabMomentsBusiness" onclick="switchMomentsTab('business')" class="px-3 py-1 rounded-full text-[11px] font-semibold text-slateMuted hover:text-ink transition">
+                Business
+              </button>
+            </div>
+          </div>
+
+          <!-- Vertical Snap-Scroll Oval Cover Moments Container -->
+          <div id="momentsVerticalReel" class="h-[348px] overflow-y-auto snap-y snap-mandatory no-scrollbar space-y-3 rounded-[44px]"></div>
+        </div>
+
+        <!-- 3. Frictionless Open Conversations Stream (Switches cleanly between Personal & Business Utility) -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <span id="connectedConversationsTitle" class="text-[11px] font-semibold uppercase tracking-wider text-slateMuted">Personal Conversations</span>
+              <p id="connectedConversationsSubtitle" class="text-[10px] text-slateMuted">Direct open threads • No read-receipt pressure</p>
+            </div>
+            <span id="connectedConversationsBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-hairline text-slateMuted">Calm Mode</span>
+          </div>
+
+          <!-- Circle Filter Pills (Shown on Personal Tab) -->
+          <div id="circleFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+
+          <div id="connectedConversationsStream" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STATE TRANSITION CELEBRATION BANNER (STREET -> CIRCLE)    -->
+    <!-- ========================================================= -->
+    <div id="promotionBanner" class="hidden absolute top-24 inset-x-3.5 z-50 rounded-2xl bg-zinc-900 text-white p-3.5 shadow-2xl border border-indigo-400/40 animate-fade-in">
+      <div class="flex items-start gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+          ✦
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">State Transition • Street → Circle</span>
+            <button onclick="hidePromotionBanner()" class="text-xs text-zinc-400 hover:text-white">✕</button>
+          </div>
+          <h4 id="promotionBannerTitle" class="text-xs font-semibold text-white mt-0.5">Identity Unlocked with Karthik N.</h4>
+          <p id="promotionBannerBody" class="text-[11px] text-zinc-300 leading-snug mt-0.5">
+            Moved into <span class="text-white font-medium">Builders</span> • Past Small Talks &amp; shared context merged cleanly.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FULL-SCREEN EXPANDED CHAT OVERLAY (PERSONAL & BUSINESS)   -->
+    <!-- ========================================================= -->
+    <div id="fullScreenChatOverlay" class="hidden absolute inset-0 z-40 bg-paper flex flex-col animate-fade-in">
+      <!-- Top Bar with Minimize Button -->
+      <div class="bg-white border-b border-hairline px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="fsChatAvatar" class="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center text-xs font-bold shrink-0">
+            KN
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 id="fsChatTitle" class="text-sm font-bold text-ink truncate">Karthik N.</h3>
+              <span id="fsChatTag" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 shrink-0">Builders</span>
+            </div>
+            <p id="fsChatSubtitle" class="text-[11px] text-slateMuted truncate">Direct 1-on-1 • No blue ticks</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="fsChatConnectBtn" onclick="connectFromFullScreen()" class="hidden px-2.5 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[10px] font-semibold text-indigo-700 transition">
+            + Circle
+          </button>
+          <button onclick="closeFullScreenChat()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-alabaster hover:bg-stone-200 border border-hairline text-xs font-semibold text-ink transition" title="Minimize back to stream">
+            <span>⤡</span>
+            <span>Minimize</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Business Utility / Mini-App Strip inside Full-Screen Chat -->
+      <div id="fsBusinessUtilityStrip" class="hidden bg-emerald-50/70 border-b border-emerald-200/80 px-4 py-2.5 space-y-2 shrink-0"></div>
+
+      <!-- Deep Scrollable Message History -->
+      <div id="fsChatMessages" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5"></div>
+
+      <!-- Bottom Quick Voice/Text Reply Bar -->
+      <div class="bg-white border-t border-hairline p-3 flex items-center gap-2 shrink-0">
+        <input id="fsChatInput" type="text" placeholder="Reply naturally..." onkeydown="if(event.key==='Enter') sendFullScreenChatMessage()" class="flex-1 rounded-full bg-alabaster border border-hairline px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-indigo-500" />
+        <button onclick="sendFullScreenChatMessage()" class="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold hover:bg-zinc-800 transition">
+          Send
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ZOMATO-STYLE FLOATING BOTTOM DOCK (MESSAGING-FIRST FLOW)  -->
+    <!-- ========================================================= -->
+    <div class="absolute bottom-4 inset-x-3.5 z-30 flex items-center justify-center pointer-events-none">
+      <div class="pointer-events-auto flex items-center gap-1 bg-zinc-900/95 backdrop-blur-md text-white p-1.5 rounded-full shadow-xl border border-white/10">
+        <!-- Street (Left Side) -->
+        <button id="dockBtnDiscovery" onclick="switchSurface('discovery')" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-ink transition">
+          Street
+        </button>
+
+        <!-- Quick Speak Pill (Centered Primary Anchor) -->
+        <button onclick="switchSurface('discovery'); toggleInlineCapture(true);" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-sm transition mx-0.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Speak</span>
+        </button>
+
+        <!-- 1-on-1 Threads -->
+        <button id="dockBtnThreads" onclick="switchSurface('threads')" class="relative flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white transition">
+          <span>1-on-1</span>
+          <span id="dockThreadCount" class="px-1.5 py-0.2 rounded-full bg-indigo-500 text-white text-[10px] font-bold">6</span>
+        </button>
+
+        <!-- Connected (Circle) -->
+        <button id="dockBtnConnected" onclick="switchSurface('connected')" class="relative flex items-center gap-1 px-3 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white transition">
+          <span>Circle</span>
+          <span id="connectedBadgeDot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Toast -->
+    <div id="protoToast" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-zinc-900/95 text-white text-[11px] font-medium shadow-lg whitespace-nowrap animate-fade-in"></div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- INTERACTIVE APPLICATION LOGIC                             -->
+  <!-- ========================================================= -->
+  <script>
+    // --- INITIAL DATA STATE ---
+    const initialFeed = [
+      // 1. JUST POSTED SMALL TALK (Appears first WITHOUT responses, NO respond button on own post)
+      {
+        id: 'st-just-posted',
+        type: 'peer',
+        isOwn: true,
+        justPosted: true,
+        author: 'Sathwik (You)',
+        initials: 'SM',
+        context: 'Just posted • Mysuru',
+        visualType: 'cassette',
+        visualCaption: '1991 Analog Tape • Study Desk',
+        speechText: "Found my dad's old Ilaiyaraaja cassette while cleaning out a box today—completely forgot how warm the basslines on this were.",
+        inlineComposerOpen: false,
+        responses: []
+      },
+
+      // 2. BUSINESS SMALL TALK #1 (Visual Dominant)
+      {
+        id: 'st-biz-roasters',
+        type: 'business',
+        author: 'Kaveri Roasters',
+        initials: 'KR',
+        context: 'Jayanagar • Fresh Batch • 4m ago',
+        visualType: 'coffee-hero',
+        headline: 'Monsoon Malabar Micro-Lot • 18 Bags Freshly Roasted',
+        speechText: "Just pulled today’s small-batch roast off the cooling tray. Low acidity with dark cacao notes—reply if you want a bag ground for pour-over or espresso.",
+        miniAppLabel: '1-Tap Roast Selector + UPI',
+        miniAppPrice: '₹480 • 250g',
+        miniAppOptions: ['Pour-Over Grind', 'Espresso Fine', 'Whole Beans'],
+        selectedOption: 'Pour-Over Grind',
+        inlineComposerOpen: false,
+        miniAppOpen: false,
+        orderCompleted: false,
+        responses: []
+      },
+
+      // 3. PEER SMALL TALK #2 (Richer Visual Left + Spoken Text Right + Kannada Toggle)
+      {
+        id: 'st-peer-plant',
+        type: 'peer',
+        author: 'Ananya V.',
+        initials: 'AV',
+        context: 'Indiranagar • 9m ago',
+        visualType: 'plant',
+        visualCaption: 'Morning Sun • East Balcony',
+        speechText: "Repotted this money plant three weeks ago and the leaves are still curling—still figuring out whether this balcony gets too much morning sun.",
+        kannadaText: "ಮೂರು ವಾರಗಳ ಹಿಂದೆ ಈ ಮನಿ ಪ್ಲಾಂಟ್ ಅನ್ನು ಬೇರೆ ಕುಂಡಕ್ಕೆ ಹಾಕಿದೆ, ಆದರೂ ಎಲೆಗಳು ಮುದುಡುತ್ತಿವೆ—ಈ ಬಾಲ್ಕನಿಗೆ ಬೆಳಗಿನ ಬಿಸಿಲು ಸ್ವಲ್ಪ ಜಾಸ್ತಿ ಆಯ್ತಾ ಅಂತ ನೋಡ್ತಿದ್ದೀನಿ.",
+        showKannada: false,
+        inlineComposerOpen: false,
+        responses: []
+      },
+
+      // 4. PEER SMALL TALK #3 (Spoken in Kannada with 1-Tap English/Kannada Toggle)
+      {
+        id: 'st-peer-rain-chai',
+        type: 'peer',
+        author: 'Rohan K.',
+        initials: 'RK',
+        context: 'Gokulam • 16m ago',
+        visualType: 'rain',
+        visualCaption: '4:30 PM Drizzle • Brass Tumbler',
+        speechText: "Nothing beats stepping under a tin-roof tea stall right when the first rain hits the asphalt—ginger tea tastes twice as strong in this weather.",
+        kannadaText: "ಮೊದಲ ಮಳೆ ಹನಿ ಡಾಂಬರು ರಸ್ತೆಗೆ ಬಿದ್ದ ತಕ್ಷಣ ಪಕ್ಕದ ಟಿನ್-ಶೆಡ್ ಚಹಾ ಅಂಗಡಿ ಕೆಳಗೆ ನಿಂತು ಬಿಸಿ ಶುಂಠಿ ಟೀ ಕುಡಿಯೋ ಮಜಾನೇ ಬೇರೆ ಗುರು.",
+        showKannada: true,
+        inlineComposerOpen: false,
+        responses: []
+      },
+
+      // 5. BUSINESS SMALL TALK #2 (Visual Dominant)
+      {
+        id: 'st-biz-studio',
+        type: 'business',
+        author: 'Varnam Craft Studio',
+        initials: 'VC',
+        context: 'Channapatna • Studio Drop • 24m ago',
+        visualType: 'craft-hero',
+        headline: 'Hand-Turned Ivory Wood Desk Organizers (12 Pieces)',
+        speechText: "Finished rubbing natural lac and beeswax onto twelve custom desk trays this morning. Ask about custom engraving or reserve yours directly.",
+        miniAppLabel: 'Reserve Piece + Engraving',
+        miniAppPrice: '₹1,150 • Ships Today',
+        miniAppOptions: ['Natural Ivory Finish', 'Teak Lacquer', 'Custom Initials'],
+        selectedOption: 'Natural Ivory Finish',
+        inlineComposerOpen: false,
+        miniAppOpen: false,
+        orderCompleted: false,
+        responses: []
+      },
+
+      // 6. POSTED SMALL TALK WITH THREADED RESPONSES & PINNED TOPIC TAG (Continuous thread flow)
+      {
+        id: 'st-threaded-thirdplaces',
+        type: 'peer',
+        isOwn: true,
+        author: 'Sathwik (You)',
+        initials: 'SM',
+        context: 'Earlier today • 3 peer responses',
+        threadTag: '🧵 Thread #42 • Third Places',
+        visualType: 'books',
+        visualCaption: 'Corner Table • Quiet Courtyard',
+        speechText: "Why do neighborhood bookstores feel calmer than cafés for meeting someone new? You already have something real to talk about before saying hello.",
+        inlineComposerOpen: false,
+        responses: [
+          {
+            id: 'resp-1',
+            threadPin: '↳ #42.1',
+            author: 'Karthik N.',
+            initials: 'KN',
+            contextReason: 'Reads urban design & builds consumer products',
+            text: "Completely agree—books act like an unspoken icebreaker. Zero pressure to perform small talk when you're both browsing the same shelf.",
+            replyOpen: false,
+            subReplies: [
+              { author: 'You', text: "Exactly! Shared curiosity does the heavy lifting before a word is spoken." }
+            ]
+          },
+          {
+            id: 'resp-2',
+            threadPin: '↳ #42.2',
+            author: 'Divya R.',
+            initials: 'DR',
+            contextReason: 'Hosts weekend reading circles in Koramangala',
+            text: "That’s why we started doing silent reading hours at Blossom before chatting—everyone arrives grounded instead of rushed.",
+            replyOpen: false,
+            subReplies: []
+          },
+          {
+            id: 'resp-3',
+            threadPin: '↳ #42.3',
+            author: 'Nikhil P.',
+            initials: 'NP',
+            contextReason: 'Exploring walkable neighborhoods & local archives',
+            text: "Also the acoustic pace is different—no espresso grinder roaring every thirty seconds, so real conversations actually breathe.",
+            replyOpen: false,
+            subReplies: []
+          }
+        ]
+      },
+
+      // 7. PEER SMALL TALK #4 (Late evening cycling / street food)
+      {
+        id: 'st-peer-cycle',
+        type: 'peer',
+        author: 'Tarun M.',
+        initials: 'TM',
+        context: 'Kukkarahalli Loop • 48m ago',
+        visualType: 'lake',
+        visualCaption: '6:15 AM Mist • Lake Bund',
+        speechText: "Did two slow laps around the lake before traffic woke up—still the best reset button before opening a laptop all day.",
+        inlineComposerOpen: false,
+        responses: []
+      }
+    ];
+
+    // Expanded 1-on-1 Threads on Street (6 active open threads so users can browse, reply, and expand full-screen)
+    const initialThreads = [
+      {
+        id: 'thr-karthik',
+        partner: 'Karthik N.',
+        initials: 'KN',
+        roleTag: 'Peer • Third Places Thread',
+        originTopic: 'Bookstores vs. cafés for real conversations',
+        connected: false,
+        circleTarget: 'Builders',
+        messages: [
+          { sender: 'them', text: "Completely agree—books act like an unspoken icebreaker. Zero pressure to perform small talk." },
+          { sender: 'you', text: "Right? And you immediately know what someone is curious about." },
+          { sender: 'them', text: "We should test a Sunday morning walk + bookshop stop in Jayanagar sometime." }
+        ]
+      },
+      {
+        id: 'thr-divya',
+        partner: 'Divya R.',
+        initials: 'DR',
+        roleTag: 'Peer • Reading Circles',
+        originTopic: 'Weekend silent reading hours',
+        connected: false,
+        circleTarget: 'Design & Product',
+        messages: [
+          { sender: 'them', text: "That’s why we started doing silent reading hours at Blossom before chatting—everyone arrives grounded." },
+          { sender: 'you', text: "I’d love to drop by the next one if you have space." }
+        ]
+      },
+      {
+        id: 'thr-ananya',
+        partner: 'Ananya V.',
+        initials: 'AV',
+        roleTag: 'Peer • East Balcony Plants',
+        originTopic: 'Morning sun & curling money plant leaves',
+        connected: false,
+        circleTarget: 'Neighborhood',
+        messages: [
+          { sender: 'you', text: "Try moving it two feet back from the railing—direct 10 AM sun scorches new leaves fast." },
+          { sender: 'them', text: "Oh good call! I shifted it behind the bamboo screen just now, let's see in a week." }
+        ]
+      },
+      {
+        id: 'thr-rohan',
+        partner: 'Rohan K.',
+        initials: 'RK',
+        roleTag: 'Peer • Gokulam Tea Stall',
+        originTopic: 'First rain & ginger tea',
+        connected: false,
+        circleTarget: 'Neighborhood',
+        messages: [
+          { sender: 'them', text: "If you're near Gokulam main road around 5, the cardamom-ginger batch just came off the stove." }
+        ]
+      },
+      {
+        id: 'thr-nikhilp',
+        partner: 'Nikhil P.',
+        initials: 'NP',
+        roleTag: 'Peer • Walkable Streets',
+        originTopic: 'Acoustic pace of neighborhood bookstores',
+        connected: false,
+        circleTarget: 'Builders',
+        messages: [
+          { sender: 'them', text: "Mapping quiet courtyard spaces across Bengaluru & Mysuru—happy to share the list if you're exploring." }
+        ]
+      },
+      {
+        id: 'thr-kaveri',
+        partner: 'Kaveri Roasters',
+        initials: 'KR',
+        roleTag: 'Business • Direct Thread',
+        originTopic: 'Monsoon Malabar Micro-Lot',
+        connected: false,
+        isBusiness: true,
+        circleTarget: 'Local Favorites',
+        messages: [
+          { sender: 'them', text: "Hey! Only 6 bags left from this morning's roast. Want me to hold one for pickup or courier?" }
+        ]
+      }
+    ];
+
+    const initialMomentsPersonal = [
+      {
+        id: 'mom-p1',
+        author: 'Aarav N.',
+        initials: 'AN',
+        circle: 'Close Friends',
+        time: '12m ago',
+        visualType: 'filter-coffee',
+        spokenText: "Morning filter coffee ritual before the city wakes up—zero notifications till 9 AM."
+      },
+      {
+        id: 'mom-p2',
+        author: 'Meera S.',
+        initials: 'MS',
+        circle: 'Design & Product',
+        time: '38m ago',
+        visualType: 'sketchbook',
+        spokenText: "Sketching early spatial wireframes on paper before touching a screen today."
+      },
+      {
+        id: 'mom-p3',
+        author: 'Annam K.',
+        initials: 'AK',
+        circle: 'Neighborhood',
+        time: '1h ago',
+        visualType: 'banyan',
+        spokenText: "Evening breeze under the old banyan trees near Kukkarahalli lake."
+      }
+    ];
+
+    const initialMomentsBusiness = [
+      {
+        id: 'mom-b1',
+        author: 'Kaveri Roasters',
+        initials: 'KR',
+        circle: 'Connected Utility',
+        time: 'Just now',
+        visualType: 'coffee-hero',
+        spokenText: "Friday Micro-Lot is live for connected members—1-tap refill open until 6 PM."
+      },
+      {
+        id: 'mom-b2',
+        author: 'Varnam Craft Studio',
+        initials: 'VC',
+        circle: 'Connected Utility',
+        time: '2h ago',
+        visualType: 'craft-hero',
+        spokenText: "New beeswax finish batch curing on the studio rack—free monogramming this weekend."
+      }
+    ];
+
+    const initialConnectedChatsPersonal = [
+      {
+        id: 'cc-p1',
+        name: 'Aarav N.',
+        initials: 'AN',
+        circle: 'Close Friends',
+        status: 'Connected • 8 shared Small Talks',
+        messages: [
+          { sender: 'them', text: "Are we still on for the Saturday morning walk near the lake?" },
+          { sender: 'you', text: "Yes, 7:15 AM by the east gate works great." },
+          { sender: 'them', text: "Perfect—bringing two flasks of hot filter coffee." }
+        ]
+      },
+      {
+        id: 'cc-p2',
+        name: 'Meera S.',
+        initials: 'MS',
+        circle: 'Design & Product',
+        status: 'Connected • 5 shared Small Talks',
+        messages: [
+          { sender: 'them', text: "Loved your note on why social discovery shouldn't feel like a public stage." },
+          { sender: 'you', text: "Appreciate that—let's jam on the two-state transition flow this week." }
+        ]
+      },
+      {
+        id: 'cc-p3',
+        name: 'Annam K.',
+        initials: 'AK',
+        circle: 'Neighborhood',
+        status: 'Connected • 3 shared Small Talks',
+        messages: [
+          { sender: 'them', text: "Dropped the seed packets for your balcony herb box at the gatehouse." }
+        ]
+      }
+    ];
+
+    const initialConnectedChatsBusiness = [
+      {
+        id: 'cc-b1',
+        name: 'Kaveri Roasters',
+        initials: 'KR',
+        utilityBadge: 'Live Order & Loyalty Pass',
+        status: 'Connected Business • 4th Roast Unlocked',
+        utilityCard: {
+          title: 'Active Order #KR-204 • Out for Delivery',
+          meta: '250g Monsoon Malabar (Pour-Over) • Arriving by 5:30 PM',
+          loyaltyText: '4 / 5 Bags • Next bag free',
+          miniAppBtn: '1-Tap Repeat Roast Mini-App',
+          miniAppOptions: ['250g Pour-Over (₹480)', '500g Whole Beans (₹910)', 'Filter Decoction Pack (₹320)'],
+          selectedOption: '250g Pour-Over (₹480)',
+          miniAppOpen: false
+        },
+        messages: [
+          { sender: 'them', text: "Your freshly ground Monsoon Malabar batch is packed and heading out with our local rider." },
+          { sender: 'you', text: "Awesome, thanks for grinding it fine for V60!" },
+          { sender: 'them', text: "Noted in your taste profile for next time—zero need to repeat it." }
+        ]
+      },
+      {
+        id: 'cc-b2',
+        name: 'Varnam Craft Studio',
+        initials: 'VC',
+        utilityBadge: 'Digital Craft Certificate & Warranty',
+        status: 'Connected Business • Lifetime Care Active',
+        utilityCard: {
+          title: 'Piece #07/12 • Ivory Wood Desk Tray',
+          meta: 'Hand-turned in Channapatna • Natural Lac Finish',
+          loyaltyText: 'Complimentary annual beeswax polish included',
+          miniAppBtn: 'Book Studio Re-Waxing Slot',
+          miniAppOptions: ['Saturday 11:00 AM', 'Sunday 4:00 PM', 'Courier Pickup'],
+          selectedOption: 'Saturday 11:00 AM',
+          miniAppOpen: false
+        },
+        messages: [
+          { sender: 'them', text: "Your digital authenticity pass is saved here. Ping anytime you want a fresh beeswax coat." },
+          { sender: 'you', text: "Will definitely drop by next month when I drive down to Channapatna." }
+        ]
+      },
+      {
+        id: 'cc-b3',
+        name: 'Blossom Book House',
+        initials: 'BB',
+        utilityBadge: 'Saved Shelf & Hold Pass',
+        status: 'Connected Business • Zero Promo Blasts',
+        utilityCard: {
+          title: 'Reserved Hold • 2 Architecture Titles',
+          meta: 'Church Street Counter • Held until Sunday 8:00 PM',
+          loyaltyText: 'Member Shelf • 10% reader credit',
+          miniAppBtn: 'Extend Hold or Pay via UPI',
+          miniAppOptions: ['Hold 48h More (Free)', 'Pay & Courier (₹780)', 'Add Secondhand Note'],
+          selectedOption: 'Hold 48h More (Free)',
+          miniAppOpen: false
+        },
+        messages: [
+          { sender: 'them', text: "Both paperbacks you asked about came in this afternoon—kept them behind the front desk under your name." }
+        ]
+      },
+      {
+        id: 'cc-b4',
+        name: 'Nandi Cycle Works',
+        initials: 'NC',
+        utilityBadge: 'Service Log & Tune-Up',
+        status: 'Connected Business • Next Checkup in 220 km',
+        utilityCard: {
+          title: 'Hybrid Commuter • Drivetrain Tuned',
+          meta: 'Last serviced 18 days ago • Brake pads 85%',
+          loyaltyText: 'Free 30-day cable tension check',
+          miniAppBtn: 'Schedule Quick Tune-Up',
+          miniAppOptions: ['Tomorrow 8:30 AM', 'Saturday 9:00 AM', 'Order Spare Tube (₹240)'],
+          selectedOption: 'Saturday 9:00 AM',
+          miniAppOpen: false
+        },
+        messages: [
+          { sender: 'them', text: "Chain tension and gear indexing are dialed in. Ready for your morning lake loops!" }
+        ]
+      }
+    ];
+
+    let feed = JSON.parse(JSON.stringify(initialFeed));
+    let threads = JSON.parse(JSON.stringify(initialThreads));
+    let momentsPersonal = JSON.parse(JSON.stringify(initialMomentsPersonal));
+    let momentsBusiness = JSON.parse(JSON.stringify(initialMomentsBusiness));
+    let connectedChatsPersonal = JSON.parse(JSON.stringify(initialConnectedChatsPersonal));
+    let connectedChatsBusiness = JSON.parse(JSON.stringify(initialConnectedChatsBusiness));
+
+    let stats = { smallTalks: 24, connections: 48, circles: 4 };
+    let momentsTab = 'personal';
+    let selectedCircleFilter = 'All';
+    let currentSurface = 'discovery';
+    let activeFullScreenChat = null; // { source: 'threads' | 'connectedPersonal' | 'connectedBusiness', id: string }
+
+    // --- RICH SVG VISUALS FOR SMALL TALKS & FULL-BLEED MOMENTS ---
+    function getVisualSvg(type, isFullBleed = false) {
+      const cls = isFullBleed ? 'w-full h-full object-cover' : 'w-full h-full';
+      switch (type) {
+        case 'cassette':
+          return `<svg viewBox="0 0 240 200" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="cassGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E1B4B"/>
+                <stop offset="55%" stop-color="#312E81"/>
+                <stop offset="100%" stop-color="#78350F"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="200" fill="url(#cassGrad)"/>
+            <circle cx="195" cy="35" r="55" fill="#F59E0B" opacity="0.14"/>
+            <rect x="26" y="34" width="188" height="122" rx="14" fill="#18181B" stroke="#F59E0B" stroke-width="2.5"/>
+            <rect x="42" y="48" width="156" height="44" rx="7" fill="#FEF3C7"/>
+            <text x="120" y="67" text-anchor="middle" fill="#78350F" font-size="11" font-family="sans-serif" font-weight="700">ILAIYARAAJA • 1991</text>
+            <text x="120" y="82" text-anchor="middle" fill="#92400E" font-size="8.5" font-family="monospace">SIDE A • ANALOG MASTER</text>
+            <circle cx="82" cy="122" r="18" fill="#27272A" stroke="#FBBF24" stroke-width="2.5"/>
+            <circle cx="82" cy="122" r="6" fill="#FEF3C7"/>
+            <circle cx="158" cy="122" r="18" fill="#27272A" stroke="#FBBF24" stroke-width="2.5"/>
+            <circle cx="158" cy="122" r="6" fill="#FEF3C7"/>
+            <path d="M52 156 L66 138 H174 L188 156 Z" fill="#27272A"/>
+          </svg>`;
+        case 'coffee-hero':
+          return `<svg viewBox="0 0 360 220" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="roastGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#291D18"/>
+                <stop offset="55%" stop-color="#451A03"/>
+                <stop offset="100%" stop-color="#78350F"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="220" fill="url(#roastGrad)"/>
+            <circle cx="285" cy="52" r="78" fill="#D97706" opacity="0.22"/>
+            <circle cx="75" cy="185" r="64" fill="#B45309" opacity="0.2"/>
+            <ellipse cx="180" cy="166" rx="78" ry="16" fill="#FDE68A" opacity="0.22"/>
+            <path d="M126 88 H234 L222 154 C219 164 205 170 180 170 C155 170 141 164 138 154 Z" fill="#F59E0B"/>
+            <ellipse cx="180" cy="88" rx="54" ry="12" fill="#FEF3C7"/>
+            <ellipse cx="180" cy="89" rx="45" ry="9" fill="#451A03"/>
+            <path d="M162 66 C158 52 170 46 166 32" stroke="#FDE68A" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+            <path d="M192 64 C188 50 200 44 196 30" stroke="#FDE68A" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+          </svg>`;
+        case 'craft-hero':
+          return `<svg viewBox="0 0 360 220" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="craftGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#064E3B"/>
+                <stop offset="60%" stop-color="#047857"/>
+                <stop offset="100%" stop-color="#78350F"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="220" fill="url(#craftGrad)"/>
+            <circle cx="80" cy="50" r="68" fill="#FBBF24" opacity="0.16"/>
+            <rect x="74" y="102" width="212" height="58" rx="16" fill="#D97706" stroke="#FEF3C7" stroke-width="2"/>
+            <rect x="88" y="92" width="184" height="20" rx="8" fill="#F59E0B"/>
+            <circle cx="132" cy="76" r="18" fill="#DC2626"/>
+            <rect x="168" y="64" width="24" height="32" rx="6" fill="#FDE68A"/>
+            <circle cx="222" cy="78" r="14" fill="#FBBF24"/>
+          </svg>`;
+        case 'plant':
+          return `<svg viewBox="0 0 240 200" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="plantBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ECFDF5"/>
+                <stop offset="100%" stop-color="#A7F3D0"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="200" fill="url(#plantBg)"/>
+            <circle cx="192" cy="36" r="34" fill="#FDE047" opacity="0.65"/>
+            <rect x="0" y="158" width="240" height="42" fill="#D1FAE5"/>
+            <path d="M84 128 H156 L146 178 H94 Z" fill="#C2410C"/>
+            <rect x="78" y="120" width="84" height="12" rx="6" fill="#9A3412"/>
+            <path d="M120 120 C120 82 78 68 68 92 C60 112 96 118 120 120 Z" fill="#059669"/>
+            <path d="M120 112 C120 72 164 58 174 84 C182 106 144 112 120 112 Z" fill="#10B981"/>
+            <path d="M120 104 C106 62 128 36 142 54 C152 68 132 94 120 104 Z" fill="#047857"/>
+          </svg>`;
+        case 'books':
+          return `<svg viewBox="0 0 240 200" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bookBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF3C7"/>
+                <stop offset="100%" stop-color="#FDE68A"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="200" fill="url(#bookBg)"/>
+            <rect x="20" y="156" width="200" height="14" rx="6" fill="#92400E"/>
+            <rect x="44" y="64" width="26" height="92" rx="4" fill="#4F46E5"/>
+            <rect x="74" y="50" width="30" height="106" rx="4" fill="#0D9488"/>
+            <rect x="108" y="74" width="24" height="82" rx="4" fill="#D97706"/>
+            <rect x="138" y="58" width="28" height="98" rx="4" transform="rotate(-7 138 156)" fill="#E11D48"/>
+            <circle cx="186" cy="56" r="18" fill="#F59E0B" opacity="0.35"/>
+          </svg>`;
+        case 'rain':
+          return `<svg viewBox="0 0 240 200" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="rainBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1E293B"/>
+                <stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="200" fill="url(#rainBg)"/>
+            <path d="M24 62 L120 34 L216 62 Z" fill="#475569"/>
+            <line x1="56" y1="78" x2="48" y2="112" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="96" y1="74" x2="88" y2="108" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="156" y1="76" x2="148" y2="110" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="192" y1="80" x2="184" y2="114" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="96" y="124" width="48" height="44" rx="8" fill="#F59E0B"/>
+            <ellipse cx="120" cy="124" rx="24" ry="6" fill="#FDE68A"/>
+            <path d="M114 112 C110 102 122 98 118 88" stroke="#E2E8F0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+        case 'lake':
+          return `<svg viewBox="0 0 240 200" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="lakeBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DBEAFE"/>
+                <stop offset="55%" stop-color="#99F6E4"/>
+                <stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="200" fill="url(#lakeBg)"/>
+            <circle cx="176" cy="54" r="24" fill="#FEF08A" opacity="0.85"/>
+            <path d="M0 126 Q60 116 120 126 T240 126 V200 H0 Z" fill="#115E59" opacity="0.7"/>
+            <line x1="42" y1="146" x2="112" y2="146" stroke="#CCFBF1" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <line x1="134" y1="164" x2="196" y2="164" stroke="#CCFBF1" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+          </svg>`;
+        case 'filter-coffee':
+          return `<svg viewBox="0 0 320 360" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="fcGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#78350F"/>
+                <stop offset="50%" stop-color="#B45309"/>
+                <stop offset="100%" stop-color="#1C1917"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="360" fill="url(#fcGrad)"/>
+            <circle cx="240" cy="80" r="90" fill="#FDE68A" opacity="0.18"/>
+            <ellipse cx="160" cy="238" rx="74" ry="18" fill="#FBBF24" opacity="0.45"/>
+            <path d="M116 146 H204 L194 226 H126 Z" fill="#F59E0B"/>
+            <ellipse cx="160" cy="146" rx="44" ry="11" fill="#FEF3C7"/>
+            <path d="M145 124 C140 104 156 96 150 76" stroke="#FEF3C7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M175 120 C170 100 186 92 180 72" stroke="#FEF3C7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+        case 'sketchbook':
+          return `<svg viewBox="0 0 320 360" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="skGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E1B4B"/>
+                <stop offset="100%" stop-color="#312E81"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="360" fill="url(#skGrad)"/>
+            <rect x="64" y="88" width="192" height="156" rx="18" fill="#FAF5FF"/>
+            <circle cx="122" cy="154" r="26" stroke="#4F46E5" stroke-width="3" fill="none"/>
+            <circle cx="198" cy="154" r="26" stroke="#0D9488" stroke-width="3" fill="none"/>
+            <line x1="148" y1="154" x2="172" y2="154" stroke="#18181B" stroke-width="3" stroke-dasharray="4 4"/>
+            <line x1="94" y1="204" x2="226" y2="204" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+        case 'banyan':
+        default:
+          return `<svg viewBox="0 0 320 360" class="${cls}" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="byGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#065F46"/>
+                <stop offset="100%" stop-color="#022C22"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="360" fill="url(#byGrad)"/>
+            <circle cx="245" cy="78" r="56" fill="#FDE047" opacity="0.22"/>
+            <circle cx="160" cy="145" r="88" fill="#10B981" opacity="0.35"/>
+            <circle cx="112" cy="162" r="64" fill="#34D399" opacity="0.3"/>
+            <circle cx="208" cy="162" r="64" fill="#059669" opacity="0.4"/>
+            <rect x="148" y="165" width="24" height="115" rx="8" fill="#78350F"/>
+          </svg>`;
+      }
+    }
+
+    // --- RENDER DISCOVERY FEED (STREET) ---
+    function renderDiscoveryFeed() {
+      const container = document.getElementById('discoveryFeedContainer');
+      container.innerHTML = feed.map(item => {
+        if (item.type === 'business') {
+          // BUSINESS SMALL TALK: NON-INTRUSIVE CONVERSATIONAL FORMAT (NO BANNER AD FEEL)
+          // Matches the natural side-by-side visual + speech bubble rhythm of peer Small Talks
+          return `
+            <div class="space-y-2 pr-4 animate-fade-in">
+              <!-- Maker Attribution Line (Clean, Subtle, Non-Promotional) -->
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-5 h-5 rounded-full bg-stone-800 text-white flex items-center justify-center text-[9.5px] font-bold shrink-0">
+                    ${item.initials}
+                  </span>
+                  <span class="text-[11px] font-semibold text-ink truncate">${item.author}</span>
+                  <span class="text-[9.5px] font-medium px-1.5 py-0.2 rounded-full bg-stone-200/80 text-stone-700 shrink-0">Local Maker</span>
+                  <span class="text-[10px] text-slateMuted truncate">• ${item.context.split('•')[0].trim()}</span>
+                </div>
+                <span class="text-[10px] font-medium text-slateMuted shrink-0">
+                  ${item.miniAppPrice}
+                </span>
+              </div>
+
+              <!-- Side-by-Side Visual Context + Conversational Speech Bubble (Same Calm Rhythm as Peers) -->
+              <div class="flex items-center gap-2.5">
+                <!-- Left Visual Square/Rounded Frame (Clean, Zero Overlaid Banner Text) -->
+                <div class="w-28 h-28 rounded-2xl overflow-hidden border border-stone-200/90 shrink-0 bg-stone-100 relative shadow-2xs">
+                  ${getVisualSvg(item.visualType, true)}
+                  <div class="absolute bottom-1.5 left-1.5 right-1.5 flex justify-center">
+                    <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-[8.5px] font-medium text-white truncate">
+                      ${item.headline.split('•')[0].trim()}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Right Left-Tailed Speech Bubble -->
+                <div class="flex-1 rounded-[22px] rounded-bl-[4px] bg-white text-ink border border-stone-200/90 px-3.5 py-2.5 shadow-2xs">
+                  <p class="text-[12.5px] text-zinc-800 leading-[1.48]">${item.speechText}</p>
+                  <div class="mt-2 pt-1.5 border-t border-stone-100 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 text-[9.5px] text-slateMuted">
+                      <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                      <span>Spoken drop</span>
+                    </span>
+                    <button onclick="toggleBizMiniApp('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 hover:bg-stone-200/80 text-[10px] font-semibold text-ink transition">
+                      <span>${item.orderCompleted ? '✓ Ordered' : 'Mini-App →'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Inline Mini-App Drawer (Only Appears If Tapped) -->
+              ${item.miniAppOpen ? `
+                <div class="p-3 rounded-2xl bg-white border border-stone-200 shadow-xs space-y-2 animate-fade-in">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-ink">${item.miniAppLabel}</span>
+                    <button onclick="toggleBizMiniApp('${item.id}')" class="text-xs text-slateMuted hover:text-ink">✕</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${item.miniAppOptions.map(opt => `
+                      <button onclick="selectBizOption('${item.id}', '${opt}')" class="px-2.5 py-1 rounded-full text-[10.5px] font-medium border transition ${item.selectedOption === opt ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-alabaster text-ink border-hairline'}">
+                        ${opt}
+                      </button>
+                    `).join('')}
+                  </div>
+                  ${item.orderCompleted ? `
+                    <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+                      <div>
+                        <div class="text-[11px] font-bold text-emerald-900">✓ UPI Paid (${item.selectedOption})</div>
+                        <div class="text-[10px] text-emerald-700">Connected utility unlocked</div>
+                      </div>
+                      <button onclick="switchSurface('connected'); switchMomentsTab('business');" class="px-2.5 py-1 rounded-full bg-zinc-900 text-white text-[10px] font-semibold">
+                        View →
+                      </button>
+                    </div>
+                  ` : `
+                    <button onclick="completeBizUpiCheckout('${item.id}')" class="w-full py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">
+                      Pay ${item.miniAppPrice.split('•')[0].trim()} via 1-Tap UPI
+                    </button>
+                  `}
+                </div>
+              ` : ''}
+
+              <!-- Central Habitual Speak Anchor Below Business Turn -->
+              ${item.inlineComposerOpen ? `
+                <div class="flex items-center gap-1.5 pt-0.5 animate-fade-in">
+                  <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs" title="Voice-to-text active">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </span>
+                  <input id="input-${item.id}" type="text" placeholder="Ask ${item.author} directly..." onkeydown="if(event.key==='Enter') submitInlineResponse('${item.id}')" class="flex-1 rounded-full bg-white border border-stone-300 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
+                  <button onclick="submitInlineResponse('${item.id}')" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">Send</button>
+                </div>
+              ` : `
+                <div class="flex justify-center pt-0.5">
+                  <button onclick="toggleInlineComposer('${item.id}')" aria-label="Speak to ${item.author}" title="Speak to ${item.author}" class="w-10 h-10 rounded-full bg-white hover:bg-stone-50 border border-stone-300/90 hover:border-indigo-400 text-indigo-600 flex items-center justify-center shadow-2xs transition transform hover:scale-105">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </button>
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        // PEER SMALL TALK: TRUE TWO-SIDED CONVERSATIONAL STREAM
+        // Own Small Talks -> Right-Aligned (Clean Charcoal-Indigo Bubble + Right Visual)
+        // Peer Small Talks -> Left-Aligned (Left Visual + Crisp Warm White Bubble)
+        if (item.isOwn) {
+          return `
+            <div class="space-y-2 pl-5 animate-fade-in">
+              <!-- Right-Aligned Own Speaker Attribution -->
+              <div class="flex items-center justify-end gap-1.5 px-1">
+                ${item.threadTag ? `<span class="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 text-white">${item.threadTag}</span>` : ''}
+                ${item.justPosted ? `<span class="text-[9.5px] font-medium px-2 py-0.5 rounded-full bg-stone-200/80 text-ink">Just Posted</span>` : ''}
+                <span class="text-[10px] text-slateMuted truncate">${item.context} •</span>
+                <span class="text-[11px] font-semibold text-ink">You</span>
+                <span class="w-5 h-5 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[9.5px] font-bold shrink-0">
+                  ${item.initials}
+                </span>
+              </div>
+
+              <!-- Right-Aligned Speech Bubble + Balanced Visual Context on Right -->
+              <div class="flex items-center justify-end gap-2.5">
+                <div class="flex-1 rounded-[22px] rounded-br-[4px] bg-zinc-900 text-white px-3.5 py-2.5 shadow-2xs">
+                  <p class="text-[12.5px] leading-[1.48] font-normal text-white/95">
+                    ${item.showKannada && item.kannadaText ? item.kannadaText : item.speechText}
+                  </p>
+                  <div class="mt-2 flex items-center justify-between gap-2 text-[9.5px] text-zinc-400">
+                    <div class="flex items-center gap-1 min-w-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span>
+                      <span class="truncate">${item.kannadaText ? (item.showKannada ? 'ಕನ್ನಡ voice' : 'From ಕನ್ನಡ') : 'Your voice'}</span>
+                    </div>
+                    ${
+                      item.kannadaText
+                        ? `<button onclick="toggleSmallTalkLanguage('${item.id}')" class="px-1.5 py-0.2 rounded-full bg-white/15 text-white hover:bg-white/25 text-[9.5px] font-semibold shrink-0 transition">
+                            ${item.showKannada ? 'EN' : 'ಕನ್ನಡ'}
+                          </button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <!-- Separate Rounded Visual Context (Balanced Size) -->
+                <div class="w-28 h-28 rounded-2xl overflow-hidden border border-stone-200/90 shrink-0 bg-stone-100 relative shadow-2xs">
+                  ${getVisualSvg(item.visualType, true)}
+                  <div class="absolute bottom-1.5 left-1.5 right-1.5 flex justify-center">
+                    <span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-[8.5px] font-medium text-white truncate">${item.visualCaption || 'Live'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INLINE STACKED PEER RESPONSES (THREADED DIRECTLY BELOW YOUR SMALL TALK) -->
+              ${item.responses && item.responses.length > 0 ? `
+                <div class="mr-2 pr-3 border-r-2 border-indigo-300/70 space-y-2.5 pt-1">
+                  <div class="flex items-center justify-between pl-1">
+                    <button onclick="open1on1FromPost('${item.responses[0].author}')" class="text-[10.5px] font-semibold text-indigo-700 hover:text-indigo-900">
+                      ← Open 1-on-1
+                    </button>
+                    <span class="text-[10px] font-semibold text-slateMuted">
+                      📌 ${item.responses.length} peer replies
+                    </span>
+                  </div>
+
+                  ${item.responses.map(resp => `
+                    <div class="rounded-2xl rounded-tl-[4px] bg-white border border-stone-200/90 px-3 py-2.5 shadow-2xs space-y-1.5">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-[9.5px] font-mono font-semibold text-indigo-700 bg-indigo-50 px-1.5 rounded">${resp.threadPin || '↳'}</span>
+                        <span class="text-[11px] font-bold text-ink truncate">${resp.author}</span>
+                        <span class="text-[10px] text-slateMuted truncate">• ${resp.contextReason}</span>
+                      </div>
+                      <p class="text-xs text-zinc-800 leading-snug">${resp.text}</p>
+
+                      ${resp.subReplies && resp.subReplies.length > 0 ? `
+                        <div class="mt-1 pl-2.5 border-l-2 border-indigo-200 space-y-1">
+                          ${resp.subReplies.map(sr => `
+                            <div class="text-[11px] text-zinc-700">
+                              <span class="font-semibold text-indigo-700">${sr.author}:</span> ${sr.text}
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+
+                      ${resp.replyOpen ? `
+                        <div class="flex items-center gap-1.5 pt-1 animate-fade-in">
+                          <span class="w-7 h-7 rounded-full usz-gradient text-white flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                          </span>
+                          <input id="subinput-${resp.id}" type="text" placeholder="Speak reply to ${resp.author}..." onkeydown="if(event.key==='Enter') submitSubReply('${item.id}', '${resp.id}')" class="flex-1 rounded-full bg-stone-100 border border-indigo-300 px-2.5 py-1 text-[11px] focus:outline-none focus:border-indigo-500" />
+                          <button onclick="submitSubReply('${item.id}', '${resp.id}')" class="px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-semibold">Send</button>
+                        </div>
+                      ` : `
+                        <div class="flex items-center justify-between pt-1">
+                          <span class="w-12"></span>
+                          <!-- Central Speak Trigger for Each Threaded Response -->
+                          <button onclick="toggleSubReply('${item.id}', '${resp.id}')" aria-label="Speak reply to ${resp.author}" title="Speak to reply" class="w-8 h-8 rounded-full bg-white hover:bg-indigo-50 border border-stone-300 hover:border-indigo-400 text-indigo-600 flex items-center justify-center shadow-2xs transition transform hover:scale-105">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                          </button>
+                          <button onclick="open1on1FromPost('${resp.author}')" class="text-[10px] font-medium text-indigo-700 hover:underline">
+                            1-on-1 →
+                          </button>
+                        </div>
+                      `}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        // PEER SMALL TALK (THEIRS): LEFT-ALIGNED CONVERSATION TURN WITH CENTRAL SPEAK ANCHOR
+        return `
+          <div class="space-y-2 pr-5 animate-fade-in">
+            <!-- Left-Aligned Peer Speaker Attribution Line -->
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-5 h-5 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[9.5px] font-bold shrink-0">
+                  ${item.initials}
+                </span>
+                <span class="text-[11px] font-semibold text-ink truncate">${item.author}</span>
+                <span class="text-[10px] text-slateMuted truncate">• ${item.context}</span>
+              </div>
+            </div>
+
+            <!-- Left Visual Context (Balanced Size) + Separated Left-Tailed Speech Bubble -->
+            <div class="flex items-center gap-2.5">
+              <div class="w-28 h-28 rounded-2xl overflow-hidden border border-stone-200/90 shrink-0 bg-stone-100 relative shadow-2xs">
+                ${getVisualSvg(item.visualType, true)}
+                <div class="absolute bottom-1.5 left-1.5 right-1.5 flex justify-center">
+                  <span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-[8.5px] font-medium text-white truncate">${item.visualCaption || 'Live'}</span>
+                </div>
+              </div>
+
+              <div class="flex-1 rounded-[22px] rounded-bl-[4px] bg-white text-ink border border-stone-200/90 px-3.5 py-2.5 shadow-2xs">
+                <p class="text-[12.5px] leading-[1.48] font-normal">
+                  ${item.showKannada && item.kannadaText ? item.kannadaText : item.speechText}
+                </p>
+                <div class="mt-2 flex items-center justify-between gap-2 text-[9.5px] text-slateMuted">
+                  <div class="flex items-center gap-1 min-w-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                    <span class="truncate">${item.kannadaText ? (item.showKannada ? 'ಕನ್ನಡ voice' : 'From ಕನ್ನಡ') : 'Spoken'}</span>
+                  </div>
+                  ${
+                    item.kannadaText
+                      ? `<button onclick="toggleSmallTalkLanguage('${item.id}')" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-ink hover:bg-stone-200 text-[9.5px] font-semibold shrink-0 transition">
+                          ${item.showKannada ? 'EN' : 'ಕನ್ನಡ'}
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Central Primary Speak Anchor Below Peer Turn -->
+            ${item.inlineComposerOpen ? `
+              <div class="flex items-center gap-1.5 pt-0.5 animate-fade-in">
+                <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs" title="Voice-to-text active">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </span>
+                <input id="input-${item.id}" type="text" placeholder="Speak or type to ${item.author.split(' ')[0]}..." onkeydown="if(event.key==='Enter') submitInlineResponse('${item.id}')" class="flex-1 rounded-full bg-white border border-stone-300 px-3 py-1.5 text-xs text-ink shadow-2xs focus:outline-none focus:border-indigo-500" />
+                <button onclick="submitInlineResponse('${item.id}')" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold hover:bg-zinc-800 transition">
+                  Send
+                </button>
+              </div>
+            ` : `
+              <div class="flex justify-center pt-0.5">
+                <button onclick="toggleInlineComposer('${item.id}')" aria-label="Speak response to ${item.author}" title="Speak to respond" class="w-10 h-10 rounded-full bg-white hover:bg-stone-50 border border-stone-300/90 hover:border-indigo-400 text-indigo-600 flex items-center justify-center shadow-2xs transition transform hover:scale-105">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- INLINE THREAD INTERACTIONS (DISCOVERY) ---
+    function toggleSmallTalkLanguage(postId) {
+      const post = feed.find(p => p.id === postId);
+      if (!post || !post.kannadaText) return;
+      post.showKannada = !post.showKannada;
+      renderDiscoveryFeed();
+    }
+
+    function toggleInlineComposer(postId) {
+      const post = feed.find(p => p.id === postId);
+      if (!post || post.isOwn) return;
+      post.inlineComposerOpen = !post.inlineComposerOpen;
+      renderDiscoveryFeed();
+      if (post.inlineComposerOpen) {
+        setTimeout(() => document.getElementById(`input-${postId}`)?.focus(), 40);
+      }
+    }
+
+    function submitInlineResponse(postId) {
+      const post = feed.find(p => p.id === postId);
+      const input = document.getElementById(`input-${postId}`);
+      if (!post || !input || !input.value.trim()) return;
+
+      const text = input.value.trim();
+      post.inlineComposerOpen = false;
+
+      // Also ensure an active 1-on-1 thread exists for seamless continuation
+      let existingThread = threads.find(t => t.partner === post.author);
+      if (!existingThread) {
+        existingThread = {
+          id: `thr-${Date.now()}`,
+          partner: post.author,
+          initials: post.initials,
+          roleTag: post.type === 'business' ? 'Business • Direct Thread' : 'Peer • From Street',
+          originTopic: post.speechText.slice(0, 42) + '...',
+          connected: false,
+          isBusiness: post.type === 'business',
+          circleTarget: post.type === 'business' ? 'Local Favorites' : 'Neighborhood',
+          messages: [{ sender: 'you', text }]
+        };
+        threads.unshift(existingThread);
+      } else {
+        existingThread.messages.push({ sender: 'you', text });
+      }
+
+      updateDockThreadCount();
+      renderDiscoveryFeed();
+      showToast(`Sent to ${post.author} in 1-on-1`);
+    }
+
+    function toggleSubReply(postId, respId) {
+      const post = feed.find(p => p.id === postId);
+      const resp = post?.responses.find(r => r.id === respId);
+      if (!resp) return;
+      resp.replyOpen = !resp.replyOpen;
+      renderDiscoveryFeed();
+      if (resp.replyOpen) {
+        setTimeout(() => document.getElementById(`subinput-${respId}`)?.focus(), 40);
+      }
+    }
+
+    function submitSubReply(postId, respId) {
+      const post = feed.find(p => p.id === postId);
+      const resp = post?.responses.find(r => r.id === respId);
+      const input = document.getElementById(`subinput-${respId}`);
+      if (!resp || !input || !input.value.trim()) return;
+
+      const text = input.value.trim();
+      resp.subReplies.push({ author: 'You', text });
+      resp.replyOpen = false;
+
+      const existingThread = threads.find(t => t.partner === resp.author);
+      if (existingThread) {
+        existingThread.messages.push({ sender: 'you', text });
+      }
+
+      renderDiscoveryFeed();
+      showToast(`Replied in thread with ${resp.author}`);
+    }
+
+    function toggleBizMiniApp(postId) {
+      const post = feed.find(p => p.id === postId);
+      if (!post) return;
+      post.miniAppOpen = !post.miniAppOpen;
+      renderDiscoveryFeed();
+    }
+
+    function selectBizOption(postId, option) {
+      const post = feed.find(p => p.id === postId);
+      if (!post) return;
+      post.selectedOption = option;
+      renderDiscoveryFeed();
+    }
+
+    function completeBizUpiCheckout(postId) {
+      const post = feed.find(p => p.id === postId);
+      if (!post) return;
+      post.orderCompleted = true;
+      stats.connections += 1;
+      document.getElementById('connectedBadgeDot').classList.remove('hidden');
+      renderDiscoveryFeed();
+      showToast(`✓ UPI Paid • ${post.author} unlocked in Connected`);
+    }
+
+    function open1on1FromPost(partnerName) {
+      switchSurface('threads');
+      const target = threads.find(t => t.partner === partnerName);
+      if (target) {
+        setTimeout(() => document.getElementById(`input-thread-${target.id}`)?.focus(), 80);
+      }
+    }
+
+    // --- RENDER 1-ON-1 THREADS SURFACE (CONTINUOUS EXPANDABLE CARDS + FULL-SCREEN EXPAND) ---
+    function renderActiveThreads() {
+      const container = document.getElementById('threadsStreamContainer');
+      document.getElementById('threadActiveBadge').textContent = `${threads.length} Active`;
+      container.innerHTML = threads.map(t => `
+        <div class="bg-white rounded-3xl border border-hairline p-4 shadow-2xs space-y-3 animate-fade-in">
+          <!-- Thread Header with "+ Connect to Circle" & Expand Full-Screen Option -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full ${t.isBusiness ? 'bg-amber-900 text-amber-50' : 'bg-zinc-900 text-white'} flex items-center justify-center text-xs font-bold shrink-0">
+                ${t.initials}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-xs font-bold text-ink truncate">${t.partner}</h3>
+                  <span class="text-[10px] text-slateMuted truncate">• ${t.roleTag}</span>
+                </div>
+                <p class="text-[10px] text-slateMuted truncate">Spark: “${t.originTopic}”</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <!-- Connect to Circle Button Placed Inside 1-on-1 Thread -->
+              ${t.connected ? `
+                <button onclick="switchSurface('connected')" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+                  ✓ In ${t.circleTarget}
+                </button>
+              ` : `
+                <button onclick="connectThreadToCircle('${t.id}')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[10px] font-semibold transition">
+                  + Circle
+                </button>
+              `}
+
+              <!-- Expand Chat to Full Screen -->
+              <button onclick="openFullScreenChat('threads', '${t.id}')" class="w-7 h-7 rounded-full bg-alabaster hover:bg-stone-200 border border-hairline flex items-center justify-center text-xs text-ink transition" title="Expand chat full screen">
+                ⤢
+              </button>
+            </div>
+          </div>
+
+          <!-- Deep Scrollable 1-on-1 Message Stream (No Blue Ticks) -->
+          <div class="max-h-36 overflow-y-auto no-scrollbar space-y-2 pt-1">
+            ${t.messages.map(m => `
+              <div class="flex ${m.sender === 'you' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${
+                  m.sender === 'you'
+                    ? 'bg-zinc-900 text-white rounded-br-sm'
+                    : 'bg-alabaster text-ink border border-hairline rounded-bl-sm'
+                }">
+                  ${m.text}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Direct Quick Reply Input -->
+          <div class="flex items-center gap-2 pt-1">
+            <input id="input-thread-${t.id}" type="text" placeholder="Message ${t.partner}..." onkeydown="if(event.key==='Enter') send1on1Message('${t.id}')" class="flex-1 rounded-full bg-alabaster border border-hairline px-3.5 py-1.5 text-xs text-ink focus:outline-none focus:border-indigo-500" />
+            <button onclick="send1on1Message('${t.id}')" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-xs font-semibold hover:bg-zinc-800">
+              Send
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function send1on1Message(threadId) {
+      const t = threads.find(item => item.id === threadId);
+      const input = document.getElementById(`input-thread-${threadId}`);
+      if (!t || !input || !input.value.trim()) return;
+      t.messages.push({ sender: 'you', text: input.value.trim() });
+      renderActiveThreads();
+    }
+
+    function connectThreadToCircle(threadId) {
+      const t = threads.find(item => item.id === threadId);
+      if (!t || t.connected) return;
+      t.connected = true;
+      stats.connections += 1;
+
+      // Add into Connected State conversation stream
+      if (t.isBusiness) {
+        connectedChatsBusiness.unshift({
+          id: `cc-${Date.now()}`,
+          name: t.partner,
+          initials: t.initials,
+          utilityBadge: 'Direct Brand Utility',
+          status: 'Connected Business • Ambient Moments Active',
+          utilityCard: {
+            title: 'Member Access • Priority Batch Hold',
+            meta: 'Connected directly from Street Small Talk',
+            loyaltyText: 'Zero promotional inbox spam',
+            miniAppBtn: 'Open Brand Mini-App',
+            miniAppOptions: ['Reserve Batch', 'Ask Roaster'],
+            selectedOption: 'Reserve Batch',
+            miniAppOpen: false
+          },
+          messages: [...t.messages]
+        });
+        momentsTab = 'business';
+      } else {
+        connectedChatsPersonal.unshift({
+          id: `cc-${Date.now()}`,
+          name: t.partner,
+          initials: t.initials,
+          circle: t.circleTarget,
+          status: `Connected in ${t.circleTarget} • Persistent Profile Unlocked`,
+          messages: [...t.messages]
+        });
+        momentsTab = 'personal';
+      }
+
+      document.getElementById('connectedBadgeDot').classList.remove('hidden');
+      renderActiveThreads();
+      switchMomentsTab(momentsTab);
+      showPromotionBanner(t.partner, t.circleTarget, t.isBusiness);
+    }
+
+    let promoTimer = null;
+    function showPromotionBanner(partner, circleName, isBusiness) {
+      const banner = document.getElementById('promotionBanner');
+      const title = document.getElementById('promotionBannerTitle');
+      const body = document.getElementById('promotionBannerBody');
+      if (!banner) return;
+
+      title.textContent = isBusiness
+        ? `Utility & Circle Unlocked with ${partner}`
+        : `Identity Unlocked with ${partner}`;
+      body.innerHTML = isBusiness
+        ? `Added to <span class="text-white font-medium">${circleName}</span> • Ambient Moments &amp; 1-tap Mini-App utilities active.`
+        : `Moved into <span class="text-white font-medium">${circleName}</span> • Past Small Talks &amp; shared context merged cleanly.`;
+
+      banner.classList.remove('hidden');
+      clearTimeout(promoTimer);
+      promoTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
+    }
+
+    function hidePromotionBanner() {
+      const banner = document.getElementById('promotionBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // --- RENDER CONNECTED SURFACE (PROFILE STATS + VERTICAL OVAL MOMENTS + SEPARATE PERSONAL/BUSINESS STREAMS) ---
+    function renderConnectedSurface() {
+      document.getElementById('statSmallTalks').textContent = stats.smallTalks;
+      document.getElementById('statConnections').textContent = stats.connections;
+      document.getElementById('statCircles').textContent = stats.circles;
+
+      // Render Vertical Snap-Scroll Oval Cover Moments
+      const list = momentsTab === 'personal' ? momentsPersonal : momentsBusiness;
+      const reel = document.getElementById('momentsVerticalReel');
+      reel.innerHTML = list.map((m, idx) => `
+        <div class="snap-start relative h-[348px] w-full moment-oval-frame overflow-hidden border border-hairline shadow-sm shrink-0 bg-zinc-900">
+          ${getVisualSvg(m.visualType, true)}
+          <!-- Soft Sculptural Inner Frame Ring -->
+          <div class="absolute inset-2.5 rounded-[36px] border border-white/20 pointer-events-none"></div>
+
+          <!-- Top Author + Circle Pill -->
+          <div class="absolute top-5 inset-x-6 flex items-center justify-between gap-2 text-white">
+            <div class="flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+              <span class="w-5 h-5 rounded-full bg-white text-ink flex items-center justify-center text-[10px] font-bold">
+                ${m.initials}
+              </span>
+              <span class="text-xs font-semibold">${m.author}</span>
+              <span class="text-[10px] text-white/75">• ${m.circle}</span>
+            </div>
+            <span class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md text-white/90 border border-white/15">
+              ${idx + 1}/${list.length}
+            </span>
+          </div>
+
+          <!-- Bottom Spoken Text Overlay + Direct Reply Trigger -->
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-6 pt-12 pb-6 text-white space-y-2.5">
+            <p class="text-[13px] leading-relaxed font-medium text-white/95 text-center">
+              “${m.spokenText}”
+            </p>
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="focusConnectedChat('${m.author}')" class="px-4 py-1.5 rounded-full bg-white text-ink hover:bg-stone-100 text-[11px] font-semibold shadow-sm transition">
+                Reply in Thread ↓
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Frictionless Direct Conversation Stream (Switches between Personal & Business Utility)
+      const chatStream = document.getElementById('connectedConversationsStream');
+      const convTitle = document.getElementById('connectedConversationsTitle');
+      const convSubtitle = document.getElementById('connectedConversationsSubtitle');
+      const convBadge = document.getElementById('connectedConversationsBadge');
+      const circleFilterBar = document.getElementById('circleFilterBar');
+
+      if (momentsTab === 'business') {
+        if (circleFilterBar) circleFilterBar.classList.add('hidden');
+        convTitle.textContent = 'Business Utility & Ongoing Connections';
+        convSubtitle.textContent = 'Scrollable utility messages & Mini-Apps • Zero spam overload';
+        convBadge.textContent = 'Utility Rails';
+
+        chatStream.innerHTML = connectedChatsBusiness.map(biz => `
+          <div id="chat-card-${biz.name.replace(/\s+/g, '-')}" class="bg-white rounded-3xl p-4 border border-hairline shadow-2xs space-y-3 animate-fade-in">
+            <!-- Connected Business Header with Full-Screen Expand -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-amber-900 text-amber-50 flex items-center justify-center text-xs font-bold shrink-0">
+                  ${biz.initials}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-ink truncate">${biz.name}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">${biz.utilityBadge}</span>
+                  </div>
+                  <p class="text-[10px] text-slateMuted truncate">${biz.status}</p>
+                </div>
+              </div>
+              <button onclick="openFullScreenChat('connectedBusiness', '${biz.id}')" class="w-7 h-7 rounded-full bg-alabaster hover:bg-stone-200 border border-hairline flex items-center justify-center text-xs text-ink shrink-0 transition" title="Expand business chat full screen">
+                ⤢
+              </button>
+            </div>
+
+            <!-- Live Utility & Embedded Mini-App Card Inside Ongoing Connection -->
+            <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200/90 p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-emerald-950">${biz.utilityCard.title}</div>
+                  <div class="text-[11px] text-emerald-800/90">${biz.utilityCard.meta}</div>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200 shrink-0">
+                  ${biz.utilityCard.loyaltyText}
+                </span>
+              </div>
+
+              ${biz.utilityCard.miniAppOpen ? `
+                <div class="pt-1.5 space-y-2 border-t border-emerald-200/70 animate-fade-in">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${biz.utilityCard.miniAppOptions.map(opt => `
+                      <button onclick="selectConnectedBizOption('${biz.id}', '${opt}')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold border transition ${
+                        biz.utilityCard.selectedOption === opt
+                          ? 'bg-emerald-700 text-white border-emerald-700'
+                          : 'bg-white text-ink border-emerald-200'
+                      }">
+                        ${opt}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="confirmConnectedMiniApp('${biz.id}')" class="flex-1 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition">
+                      Confirm ${biz.utilityCard.selectedOption}
+                    </button>
+                    <button onclick="toggleConnectedBizMiniApp('${biz.id}')" class="px-2.5 py-1.5 rounded-full bg-white border border-emerald-200 text-[10px] text-emerald-800">
+                      Close
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <button onclick="toggleConnectedBizMiniApp('${biz.id}')" class="w-full py-1.5 rounded-full bg-white hover:bg-emerald-100/70 border border-emerald-300 text-emerald-900 text-[11px] font-semibold transition">
+                  ⚡ ${biz.utilityCard.miniAppBtn}
+                </button>
+              `}
+            </div>
+
+            <!-- Scrollable Utility & Relationship Messages (Reduces Spam Overload) -->
+            <div class="max-h-28 overflow-y-auto no-scrollbar space-y-1.5 pr-0.5">
+              ${biz.messages.map(m => `
+                <div class="flex ${m.sender === 'you' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[84%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed ${
+                    m.sender === 'you'
+                      ? 'bg-zinc-900 text-white rounded-br-sm'
+                      : 'bg-alabaster text-ink border border-hairline rounded-bl-sm'
+                  }">
+                    ${m.text}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Direct Business Thread Reply -->
+            <div class="flex items-center gap-2 pt-0.5">
+              <input id="cc-input-${biz.id}" type="text" placeholder="Message ${biz.name}..." onkeydown="if(event.key==='Enter') sendConnectedBizChat('${biz.id}')" class="flex-1 rounded-full bg-alabaster border border-hairline px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-emerald-600" />
+              <button onclick="sendConnectedBizChat('${biz.id}')" class="px-3 py-1.5 rounded-full bg-emerald-800 text-white text-[11px] font-semibold hover:bg-emerald-900">
+                Send
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        convTitle.textContent = 'Personal Conversations';
+        convSubtitle.textContent = 'Direct open threads • No read-receipt pressure';
+        convBadge.textContent = 'Calm Mode';
+
+        // Populate Circle Filter Chips dynamically from connected personal circles
+        if (circleFilterBar) {
+          circleFilterBar.classList.remove('hidden');
+          const baseCircles = ['All', 'Close Friends', 'Builders', 'Design & Product', 'Neighborhood'];
+          const dynamicCircles = Array.from(new Set([
+            ...baseCircles,
+            ...connectedChatsPersonal.map(c => c.circle)
+          ]));
+          circleFilterBar.innerHTML = dynamicCircles.map(cName => {
+            const isActive = selectedCircleFilter === cName;
+            return `
+              <button onclick="setCircleFilter('${cName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 transition ${
+                isActive
+                  ? 'bg-ink text-white shadow-2xs'
+                  : 'bg-white border border-hairline text-slateMuted hover:text-ink'
+              }">
+                ${cName}
+              </button>
+            `;
+          }).join('');
+        }
+
+        const filteredPersonalChats = selectedCircleFilter === 'All'
+          ? connectedChatsPersonal
+          : connectedChatsPersonal.filter(c => c.circle === selectedCircleFilter);
+
+        chatStream.innerHTML = filteredPersonalChats.length === 0
+          ? `<div class="bg-white rounded-2xl p-4 border border-hairline text-center text-xs text-slateMuted">No active chats in <strong class="text-ink">${selectedCircleFilter}</strong> yet—connect someone from Street to add them here.</div>`
+          : filteredPersonalChats.map(chat => `
+          <div id="chat-card-${chat.name.replace(/\s+/g, '-')}" class="bg-white rounded-2xl p-3.5 border border-hairline shadow-2xs space-y-2.5 animate-fade-in">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                  ${chat.initials}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-ink truncate">${chat.name}</span>
+                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 shrink-0">${chat.circle}</span>
+                  </div>
+                  <p class="text-[10px] text-slateMuted truncate">${chat.status}</p>
+                </div>
+              </div>
+              <button onclick="openFullScreenChat('connectedPersonal', '${chat.id}')" class="w-7 h-7 rounded-full bg-alabaster hover:bg-stone-200 border border-hairline flex items-center justify-center text-xs text-ink shrink-0 transition" title="Expand chat full screen">
+                ⤢
+              </button>
+            </div>
+
+            <!-- Scrollable Personal Thread (Zero Blue Ticks) -->
+            <div class="max-h-28 overflow-y-auto no-scrollbar space-y-1.5">
+              ${chat.messages.map(m => `
+                <div class="flex ${m.sender === 'you' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[82%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed ${
+                    m.sender === 'you'
+                      ? 'bg-zinc-900 text-white rounded-br-sm'
+                      : 'bg-alabaster text-ink border border-hairline rounded-bl-sm'
+                  }">
+                    ${m.text}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Inline Quick Reply -->
+            <div class="flex items-center gap-2 pt-0.5">
+              <input id="cc-input-${chat.id}" type="text" placeholder="Say something to ${chat.name}..." onkeydown="if(event.key==='Enter') sendConnectedChat('${chat.id}')" class="flex-1 rounded-full bg-alabaster border border-hairline px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-indigo-500" />
+              <button onclick="sendConnectedChat('${chat.id}')" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold hover:bg-zinc-800">
+                Send
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setCircleFilter(circleName) {
+      selectedCircleFilter = circleName;
+      renderConnectedSurface();
+    }
+
+    function sendConnectedChat(chatId) {
+      const chat = connectedChatsPersonal.find(c => c.id === chatId);
+      const input = document.getElementById(`cc-input-${chatId}`);
+      if (!chat || !input || !input.value.trim()) return;
+      chat.messages.push({ sender: 'you', text: input.value.trim() });
+      renderConnectedSurface();
+    }
+
+    function sendConnectedBizChat(bizId) {
+      const biz = connectedChatsBusiness.find(b => b.id === bizId);
+      const input = document.getElementById(`cc-input-${bizId}`);
+      if (!biz || !input || !input.value.trim()) return;
+      biz.messages.push({ sender: 'you', text: input.value.trim() });
+      renderConnectedSurface();
+    }
+
+    function toggleConnectedBizMiniApp(bizId) {
+      const biz = connectedChatsBusiness.find(b => b.id === bizId);
+      if (!biz) return;
+      biz.utilityCard.miniAppOpen = !biz.utilityCard.miniAppOpen;
+      renderConnectedSurface();
+    }
+
+    function selectConnectedBizOption(bizId, opt) {
+      const biz = connectedChatsBusiness.find(b => b.id === bizId);
+      if (!biz) return;
+      biz.utilityCard.selectedOption = opt;
+      renderConnectedSurface();
+    }
+
+    function confirmConnectedMiniApp(bizId) {
+      const biz = connectedChatsBusiness.find(b => b.id === bizId);
+      if (!biz) return;
+      biz.utilityCard.miniAppOpen = false;
+      biz.messages.push({
+        sender: 'you',
+        text: `⚡ Mini-App Action: Confirmed ${biz.utilityCard.selectedOption}`
+      });
+      biz.messages.push({
+        sender: 'them',
+        text: `Got it! Your ${biz.utilityCard.selectedOption} request is confirmed on your member pass.`
+      });
+      renderConnectedSurface();
+      showToast(`✓ ${biz.utilityCard.selectedOption} confirmed`);
+    }
+
+    function switchMomentsTab(tab) {
+      momentsTab = tab;
+      const pBtn = document.getElementById('tabMomentsPersonal');
+      const bBtn = document.getElementById('tabMomentsBusiness');
+      if (tab === 'personal') {
+        pBtn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-ink shadow-2xs transition';
+        bBtn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold text-slateMuted hover:text-ink transition';
+      } else {
+        bBtn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-ink shadow-2xs transition';
+        pBtn.className = 'px-3 py-1 rounded-full text-[11px] font-semibold text-slateMuted hover:text-ink transition';
+      }
+      renderConnectedSurface();
+    }
+
+    function focusConnectedChat(authorName) {
+      const target = connectedChatsPersonal.find(c => c.name === authorName) || connectedChatsBusiness.find(b => b.name === authorName);
+      if (target) {
+        const cardEl = document.getElementById(`chat-card-${authorName.replace(/\s+/g, '-')}`);
+        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => document.getElementById(`cc-input-${target.id}`)?.focus(), 260);
+      }
+    }
+
+    // --- FULL-SCREEN EXPANDED CHAT OVERLAY (PERSONAL & BUSINESS) ---
+    function getFullScreenChatRecord() {
+      if (!activeFullScreenChat) return null;
+      const { source, id } = activeFullScreenChat;
+      if (source === 'threads') {
+        const t = threads.find(item => item.id === id);
+        if (!t) return null;
+        return {
+          source,
+          raw: t,
+          name: t.partner,
+          initials: t.initials,
+          tag: t.connected ? `In ${t.circleTarget}` : t.roleTag,
+          subtitle: `Spark: “${t.originTopic}”`,
+          isBusiness: Boolean(t.isBusiness),
+          canConnect: !t.connected,
+          messages: t.messages
+        };
+      }
+      if (source === 'connectedBusiness') {
+        const b = connectedChatsBusiness.find(item => item.id === id);
+        if (!b) return null;
+        return {
+          source,
+          raw: b,
+          name: b.name,
+          initials: b.initials,
+          tag: b.utilityBadge,
+          subtitle: b.status,
+          isBusiness: true,
+          canConnect: false,
+          utilityCard: b.utilityCard,
+          messages: b.messages
+        };
+      }
+      const p = connectedChatsPersonal.find(item => item.id === id);
+      if (!p) return null;
+      return {
+        source,
+        raw: p,
+        name: p.name,
+        initials: p.initials,
+        tag: p.circle,
+        subtitle: p.status,
+        isBusiness: false,
+        canConnect: false,
+        messages: p.messages
+      };
+    }
+
+    function openFullScreenChat(source, id) {
+      activeFullScreenChat = { source, id };
+      renderFullScreenChat();
+      document.getElementById('fullScreenChatOverlay').classList.remove('hidden');
+      setTimeout(() => document.getElementById('fsChatInput')?.focus(), 60);
+    }
+
+    function closeFullScreenChat() {
+      activeFullScreenChat = null;
+      document.getElementById('fullScreenChatOverlay').classList.add('hidden');
+      if (currentSurface === 'threads') renderActiveThreads();
+      if (currentSurface === 'connected') renderConnectedSurface();
+    }
+
+    function renderFullScreenChat() {
+      const rec = getFullScreenChatRecord();
+      if (!rec) return;
+
+      const avatarEl = document.getElementById('fsChatAvatar');
+      avatarEl.textContent = rec.initials;
+      avatarEl.className = `w-9 h-9 rounded-full ${rec.isBusiness ? 'bg-amber-900 text-amber-50' : 'bg-zinc-900 text-white'} flex items-center justify-center text-xs font-bold shrink-0`;
+
+      document.getElementById('fsChatTitle').textContent = rec.name;
+      document.getElementById('fsChatTag').textContent = rec.tag;
+      document.getElementById('fsChatSubtitle').textContent = rec.subtitle;
+
+      const connectBtn = document.getElementById('fsChatConnectBtn');
+      if (rec.canConnect) {
+        connectBtn.classList.remove('hidden');
+      } else {
+        connectBtn.classList.add('hidden');
+      }
+
+      const utilStrip = document.getElementById('fsBusinessUtilityStrip');
+      if (rec.utilityCard) {
+        utilStrip.classList.remove('hidden');
+        utilStrip.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-emerald-950 truncate">${rec.utilityCard.title}</div>
+              <div class="text-[10px] text-emerald-800 truncate">${rec.utilityCard.meta}</div>
+            </div>
+            <button onclick="quickTriggerFsMiniApp()" class="px-3 py-1 rounded-full bg-emerald-700 text-white text-[10px] font-semibold shrink-0">
+              ⚡ ${rec.utilityCard.selectedOption}
+            </button>
+          </div>
+        `;
+      } else {
+        utilStrip.classList.add('hidden');
+      }
+
+      const msgBox = document.getElementById('fsChatMessages');
+      msgBox.innerHTML = rec.messages.map(m => `
+        <div class="flex ${m.sender === 'you' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
+            m.sender === 'you'
+              ? 'bg-zinc-900 text-white rounded-br-sm'
+              : 'bg-white text-ink border border-hairline rounded-bl-sm shadow-2xs'
+          }">
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function sendFullScreenChatMessage() {
+      const rec = getFullScreenChatRecord();
+      const input = document.getElementById('fsChatInput');
+      if (!rec || !input || !input.value.trim()) return;
+      rec.messages.push({ sender: 'you', text: input.value.trim() });
+      input.value = '';
+      renderFullScreenChat();
+    }
+
+    function connectFromFullScreen() {
+      if (!activeFullScreenChat || activeFullScreenChat.source !== 'threads') return;
+      connectThreadToCircle(activeFullScreenChat.id);
+      renderFullScreenChat();
+    }
+
+    function quickTriggerFsMiniApp() {
+      const rec = getFullScreenChatRecord();
+      if (!rec || !rec.utilityCard) return;
+      rec.messages.push({ sender: 'you', text: `⚡ Mini-App Action: ${rec.utilityCard.selectedOption}` });
+      rec.messages.push({ sender: 'them', text: `Confirmed! Updated on your ${rec.name} member pass.` });
+      renderFullScreenChat();
+      showToast(`✓ ${rec.utilityCard.selectedOption} confirmed`);
+    }
+
+    // --- INLINE SMALL TALK CAPTURE ---
+    let selectedCaptureVisual = 'cassette';
+    let selectedCaptureKannada = null;
+    function toggleInlineCapture(forceState) {
+      const drawer = document.getElementById('inlineCaptureDrawer');
+      const isHidden = drawer.classList.contains('hidden');
+      const show = typeof forceState === 'boolean' ? forceState : isHidden;
+      if (show) {
+        document.getElementById('captureThumbPreview').innerHTML = getVisualSvg(selectedCaptureVisual, false);
+        drawer.classList.remove('hidden');
+        setTimeout(() => document.getElementById('captureTextArea')?.focus(), 50);
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function applyCapturePreset(preset) {
+      selectedCaptureVisual = preset === 'kannada' ? 'filter-coffee' : preset;
+      selectedCaptureKannada = null;
+      const ta = document.getElementById('captureTextArea');
+      const thumb = document.getElementById('captureThumbPreview');
+      if (preset === 'cassette') {
+        ta.value = "Found my dad's old Ilaiyaraaja cassette while cleaning out a box today—completely forgot how good the basslines on this were.";
+        thumb.innerHTML = getVisualSvg('cassette', false);
+      } else if (preset === 'kannada') {
+        ta.value = "ಮೈಸೂರಿನ ಮಳೆಯ ನಂತರ ಬಿಸಿ ಫಿಲ್ಟರ್ ಕಾಫಿ ಕುಡಿಯುತ್ತಾ ಸಂಜೆ ವಾಕ್ ಮಾಡೋದೇ ಒಂದು ಸುಂದರ ಅನುಭವ.";
+        selectedCaptureKannada = ta.value;
+        thumb.innerHTML = getVisualSvg('filter-coffee', false);
+        showToast("🎙️ Kannada voice input ready");
+      } else {
+        ta.value = "Stepped out for an evening walk right after the Mysuru drizzle—everything smells like wet earth and roasted filter coffee.";
+        thumb.innerHTML = getVisualSvg('rain', false);
+      }
+    }
+
+    function publishInlineSmallTalk() {
+      const ta = document.getElementById('captureTextArea');
+      const text = ta.value.trim();
+      if (!text) return;
+
+      // Clear previous justPosted badge
+      feed.forEach(f => { f.justPosted = false; });
+
+      const isKannadaPost = Boolean(selectedCaptureKannada) || /[\u0C80-\u0CFF]/.test(text);
+
+      feed.unshift({
+        id: `st-new-${Date.now()}`,
+        type: 'peer',
+        isOwn: true,
+        justPosted: true,
+        author: 'Sathwik (You)',
+        initials: 'SM',
+        context: 'Just posted • Live Context',
+        visualType: selectedCaptureVisual,
+        visualCaption: isKannadaPost ? 'ಕನ್ನಡ Voice • Live Frame' : 'Live Frame • Spoken',
+        speechText: isKannadaPost
+          ? "Walking out in the evening after the Mysuru rain with a hot filter coffee—nothing beats this feeling."
+          : text,
+        kannadaText: isKannadaPost ? text : null,
+        showKannada: isKannadaPost,
+        inlineComposerOpen: false,
+        responses: []
+      });
+
+      stats.smallTalks += 1;
+      selectedCaptureKannada = null;
+      toggleInlineCapture(false);
+      renderDiscoveryFeed();
+      showToast("✓ Small Talk posted at top of Discovery");
+    }
+
+    // --- SURFACE NAVIGATION (ZOMATO-STYLE FLOATING DOCK) ---
+    function switchSurface(surface) {
+      currentSurface = surface;
+      activeFullScreenChat = null;
+      document.getElementById('fullScreenChatOverlay').classList.add('hidden');
+
+      document.getElementById('surfaceDiscovery').classList.toggle('hidden', surface !== 'discovery');
+      document.getElementById('surfaceThreads').classList.toggle('hidden', surface !== 'threads');
+      document.getElementById('surfaceConnected').classList.toggle('hidden', surface !== 'connected');
+
+      const btnDisc = document.getElementById('dockBtnDiscovery');
+      const btnThr = document.getElementById('dockBtnThreads');
+      const btnConn = document.getElementById('dockBtnConnected');
+
+      btnDisc.className = surface === 'discovery'
+        ? 'px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-ink transition'
+        : 'px-3.5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white transition';
+
+      btnThr.className = surface === 'threads'
+        ? 'relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-ink transition'
+        : 'relative flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white transition';
+
+      btnConn.className = surface === 'connected'
+        ? 'relative flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-ink transition'
+        : 'relative flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white transition';
+
+      const titleEl = document.getElementById('surfaceHeaderTitle');
+      const subEl = document.getElementById('surfaceHeaderSub');
+
+      if (surface === 'discovery') {
+        titleEl.textContent = 'Street • Discovery';
+        subEl.textContent = 'Fleeting identity • Voice-led Small Talks';
+        renderDiscoveryFeed();
+      } else if (surface === 'threads') {
+        titleEl.textContent = '1-on-1 Social Threads';
+        subEl.textContent = 'Simultaneous private chats • Tap ⤢ to expand';
+        renderActiveThreads();
+      } else {
+        titleEl.textContent = 'Connected • Circle';
+        subEl.textContent = 'Oval cover Moments • Personal & Business streams';
+        document.getElementById('connectedBadgeDot').classList.add('hidden');
+        renderConnectedSurface();
+      }
+
+      document.getElementById('mainScrollViewport').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateDockThreadCount() {
+      document.getElementById('dockThreadCount').textContent = threads.length;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('protoToast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function resetPrototype() {
+      feed = JSON.parse(JSON.stringify(initialFeed));
+      threads = JSON.parse(JSON.stringify(initialThreads));
+      momentsPersonal = JSON.parse(JSON.stringify(initialMomentsPersonal));
+      momentsBusiness = JSON.parse(JSON.stringify(initialMomentsBusiness));
+      connectedChatsPersonal = JSON.parse(JSON.stringify(initialConnectedChatsPersonal));
+      connectedChatsBusiness = JSON.parse(JSON.stringify(initialConnectedChatsBusiness));
+      stats = { smallTalks: 24, connections: 48, circles: 4 };
+      momentsTab = 'personal';
+      selectedCircleFilter = 'All';
+      hidePromotionBanner();
+      toggleInlineCapture(false);
+      updateDockThreadCount();
+      switchSurface('discovery');
+      showToast("Prototype reset");
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDockThreadCount();
+      renderDiscoveryFeed();
+    });
+  </script>
+</body>
+</html>
